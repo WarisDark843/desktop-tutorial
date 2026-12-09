@@ -11,6 +11,8 @@ import { Platform } from 'react-native';
 const URL_ = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const ANON = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 const API = process.env.EXPO_PUBLIC_API_URL;
+// Google sign-in needs a Google Cloud OAuth client set up in Supabase; hidden until then.
+export const googleAuthEnabled = process.env.EXPO_PUBLIC_GOOGLE_AUTH === '1';
 
 // Platform secure storage on device; browser storage on web.
 const secureStorage = {
@@ -43,7 +45,10 @@ interface AuthCtx {
   deleteAccount(password: string): Promise<Result>;
 }
 const Ctx = createContext<AuthCtx | null>(null);
-const redirectTo = () => Linking.createURL('auth-callback');
+// Web: come back to the app's own page (GitHub Pages serves it under /<repo>/). Native: pricex://auth-callback
+const redirectTo = () => (Platform.OS === 'web' && typeof window !== 'undefined'
+  ? window.location.origin + window.location.pathname
+  : Linking.createURL('auth-callback'));
 
 export function friendlyAuthError(msg: string): string {
   const m = msg.toLowerCase();
@@ -106,7 +111,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // re-authenticate before a destructive action
         const re = await supabase.auth.signInWithPassword({ email: session.user.email, password });
         if (re.error) return { ok: false, error: 'Password is incorrect.' };
-        if (!API) return { ok: false, error: 'Account deletion service is not configured yet (API pending).' };
+        if (!API) {
+          // No API server yet: a database function deletes only the caller's own account (see 0003_delete_account.sql).
+          const del = await supabase.rpc('delete_my_account');
+          if (del.error) return { ok: false, error: 'Could not delete the account. Please try again or contact support.' };
+          await supabase.auth.signOut();
+          return { ok: true, message: 'Your account and its saved data have been deleted.' };
+        }
         try {
           const res = await fetch(`${API}/v1/account`, { method: 'DELETE', headers: { Authorization: `Bearer ${re.data.session?.access_token}` } });
           if (!res.ok) return { ok: false, error: 'Could not delete the account. Please try again or contact support.' };
