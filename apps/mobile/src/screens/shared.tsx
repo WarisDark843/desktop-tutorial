@@ -60,8 +60,9 @@ export function useGate(navigation: any) {
 
 export function LocalOnlyNote() {
   const auth = useAuth();
-  if (auth.configured) return null;
-  return <Row gap={6} style={{ marginVertical: space.sm }}><Icon name="lock" size={14} color={colors.text2} /><T v="small" style={{ flex: 1 }}>{t('saved.localOnly')}</T></Row>;
+  const msg = auth.configured ? (auth.session ? t('saved.synced') : null) : t('saved.localOnly');
+  if (!msg) return null;
+  return <Row gap={6} style={{ marginVertical: space.sm }}><Icon name="lock" size={14} color={colors.text2} /><T v="small" style={{ flex: 1 }}>{msg}</T></Row>;
 }
 
 export function BackHeader({ navigation, title, right }: { navigation: any; title: string; right?: React.ReactNode }) {

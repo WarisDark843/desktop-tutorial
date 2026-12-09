@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRICEX: phone and PC side by side</title>
+<style>
+  body{margin:0;background:#080C09;color:#fff;font:14px system-ui,sans-serif}
+  header{padding:12px 20px;color:#A6B2A6} header b{color:#70E33B}
+  .wrap{display:flex;gap:28px;align-items:flex-start;justify-content:center;padding:8px 20px 24px;flex-wrap:wrap}
+  .col{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .pc{width:1024px;height:640px;border:1px solid #26382B;border-radius:10px;overflow:hidden;transform:scale(var(--s));transform-origin:top center}
+  .pcbox{width:calc(1024px * var(--s));height:calc(640px * var(--s))}
+  .phone{width:390px;height:780px;border:10px solid #202E24;border-radius:36px;overflow:hidden}
+  iframe{border:0;width:100%;height:100%;background:#080C09}
+  label{color:#A6B2A6}
+</style></head>
+<body style="--s:.72">
+<header><b>PRICEX</b> · PC (left) and phone (right) running the same live app. Both windows share this browser's saved data.</header>
+<div class="wrap">
+  <div class="col"><label>PC · 1024 × 640</label><div class="pcbox"><div class="pc"><iframe src="./index.html" title="PRICEX on PC"></iframe></div></div></div>
+  <div class="col"><label>Phone · 390 × 780</label><div class="phone"><iframe src="./index.html" title="PRICEX on phone"></iframe></div></div>
+</div>
+</body></html>
