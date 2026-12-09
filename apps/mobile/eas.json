@@ -1,0 +1,13 @@
+{
+  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "build": {
+    "preview": { "env": { "EXPO_PUBLIC_SUPABASE_URL": "https://sjgaydqdmjlqfpgiemat.supabase.co", "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_KP7Kw8lQ9HyADtVrUjw-9g_pL-VE8Fp" }, "android": { "buildType": "apk" }, "distribution": "internal" },
+    "production": { "android": { "buildType": "app-bundle" }, "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://sjgaydqdmjlqfpgiemat.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_KP7Kw8lQ9HyADtVrUjw-9g_pL-VE8Fp"
+      }
+    }
+  },
+  "submit": { "production": { "android": { "track": "internal" } } }
+}

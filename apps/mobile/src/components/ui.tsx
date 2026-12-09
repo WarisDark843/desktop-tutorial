@@ -75,7 +75,7 @@ export function Segmented<K extends string>({ options, value, onChange, disabled
         return (
           <Pressable key={o.key} onPress={() => !dis && onChange(o.key)} disabled={dis} accessibilityRole="tab" accessibilityState={{ selected: value === o.key, disabled: dis }}
             accessibilityLabel={dis ? `${o.label}, ${t('history.noData')}` : o.label} style={[s.segItem, value === o.key && s.segOn]}>
-            <T v="label" color={value === o.key ? colors.onAccent : dis ? colors.muted : colors.text} style={dis ? { textDecorationLine: 'line-through' } : undefined}>{o.label}</T>
+            <T v="label" numberOfLines={1} adjustsFontSizeToFit color={value === o.key ? colors.onAccent : dis ? colors.muted : colors.text} style={[{ textAlign: 'center', fontSize: options.length > 3 ? 11 : 12 }, dis ? { textDecorationLine: 'line-through' } : null]}>{o.label}</T>
           </Pressable>
         );
       })}
@@ -219,7 +219,7 @@ const s = StyleSheet.create({
   chip: { minHeight: 36, paddingHorizontal: 14, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.borderStrong, justifyContent: 'center', backgroundColor: colors.bg2 },
   chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   seg: { flexDirection: 'row', backgroundColor: colors.bg2, borderRadius: radius.md, padding: 3, borderWidth: 1, borderColor: colors.border },
-  segItem: { flex: 1, minHeight: 38, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
+  segItem: { flex: 1, minHeight: 38, paddingHorizontal: 2, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
   segOn: { backgroundColor: colors.accent },
   input: { minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.bg2, color: colors.text, paddingHorizontal: space.md, fontSize: 16 },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, paddingVertical: 10, paddingHorizontal: 4, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },

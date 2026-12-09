@@ -1,3 +1,4 @@
+import { withAffiliate } from '../data/affiliate';
 import React, { useState } from 'react';
 import { Linking, Pressable, View } from 'react-native';
 import type { RankedOffer } from '../engine/core';
@@ -26,7 +27,7 @@ export function OfferCard({ r, retailer, seller, display, destination, now, demo
 
   const startBuy = async () => {
     setBusy(true); setBuyErr(null);
-    try { setBuy(await api.redirect(o.id)); } catch (e: any) { setBuyErr(e?.message ?? t('state.error')); } finally { setBusy(false); }
+    try { const r = await api.redirect(o.id); const a = r.affiliate ? { url: r.url, affiliate: true } : withAffiliate(r.url); setBuy({ ...r, ...a }); } catch (e: any) { setBuyErr(e?.message ?? t('state.error')); } finally { setBusy(false); }
   };
 
   return (
@@ -88,7 +89,7 @@ export function OfferCard({ r, retailer, seller, display, destination, now, demo
             ))}
             <Row style={{ justifyContent: 'space-between', paddingVertical: 10 }}>
               <T v="heading">{t('landed.total')}</T>
-              <T v="heading" color={colors.accent}>{r.landed.total ? money(r.landed.total, display) : t('landed.cannot')}</T>
+              <T v="heading" color={r.landed.total ? colors.accent : colors.warn}>{r.landed.total ? money(r.landed.total, display) : t('landed.cannot')}</T>
             </Row>
             {r.landed.missing.length ? <T v="small" color={colors.warn}>{t('landed.missing', { items: r.landed.missing.join('; ') })}</T> : null}
             <Gap h={space.sm} />

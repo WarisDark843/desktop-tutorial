@@ -6,7 +6,7 @@ import { DemoApi } from '../data/demoApi';
 import { HttpApi } from '../data/httpApi';
 import { setLanguage } from '../i18n';
 import { setLocale } from '../i18n/format';
-import { getAccessToken } from './auth';
+import { getAccessToken, supabase, useAuth } from './auth';
 import { cmp, dec, div, mul, sub } from '../engine/decimal';
 
 export interface Prefs { country: string; currency: string; language: string; destination: string; notifications: boolean; analytics: boolean }
@@ -58,6 +58,9 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [metaError, setMetaError] = useState<string | null>(null);
   const [online, setOnline] = useState(true);
+  const auth = useAuth();
+  const userId = auth.session?.user.id ?? null;
+  const [syncedFor, setSyncedFor] = useState<string | null>(null);
 
   useEffect(() => {
     AsyncStorage.getItem(KEY).then(raw => {
@@ -79,6 +82,40 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     window.addEventListener('online', on); window.addEventListener('offline', off);
     return () => { window.removeEventListener('online', on); window.removeEventListener('offline', off); };
   }, []);
+
+  // Account sync (Supabase user_app_state, RLS: own row only). Pull + merge on sign-in, push on change, clear on sign-out.
+  useEffect(() => {
+    if (!ready || !supabase) return;
+    if (!userId) {
+      if (syncedFor) { setState(s => ({ ...s, watchlist: [], comparisons: [], alerts: [], alertHistory: [] })); setSyncedFor(null); }
+      return;
+    }
+    if (syncedFor === userId) return;
+    let cancelled = false;
+    supabase.from('user_app_state').select('data').eq('user_id', userId).maybeSingle().then(({ data, error }) => {
+      if (cancelled || error) return;
+      const r = (data?.data ?? {}) as Partial<Persisted>;
+      const byKey = <T,>(a: T[] = [], b: T[] = [], k: (x: T) => string) => { const m = new Map<string, T>(); [...a, ...b].forEach(x => { if (!m.has(k(x))) m.set(k(x), x); }); return [...m.values()]; };
+      setState(s => ({
+        ...s,
+        prefs: r.prefs ? { ...s.prefs, ...r.prefs } : s.prefs,
+        watchlist: byKey(r.watchlist, s.watchlist, w => w.variantId),
+        comparisons: byKey(r.comparisons, s.comparisons, c => c.id),
+        alerts: byKey(r.alerts, s.alerts, a => a.id),
+        alertHistory: byKey(r.alertHistory, s.alertHistory, e => e.id).slice(0, 100),
+      }));
+      setSyncedFor(userId);
+    });
+    return () => { cancelled = true; };
+  }, [ready, userId, syncedFor]);
+  useEffect(() => {
+    if (!supabase || !userId || syncedFor !== userId) return;
+    const h = setTimeout(() => {
+      const { prefs, watchlist, comparisons, alerts, alertHistory } = state;
+      supabase!.from('user_app_state').upsert({ user_id: userId, data: { prefs, watchlist, comparisons, alerts, alertHistory }, updated_at: new Date().toISOString() }).then(() => undefined);
+    }, 800);
+    return () => clearTimeout(h);
+  }, [state.prefs, state.watchlist, state.comparisons, state.alerts, state.alertHistory, userId, syncedFor]);
 
   const reloadMeta = useCallback(() => {
     setMetaError(null);

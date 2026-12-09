@@ -28,7 +28,7 @@ const en = {
   'home.text': 'Search', 'home.image': 'Image', 'home.url': 'Link',
   'home.context': 'Market: {country} · Prices shown in {currency} · Delivering to {dest}',
   'home.fx': 'Exchange rates: {provider}, {type}, as of {when}.',
-  'home.watchlist': 'Watchlist', 'home.watchEmpty': 'Tap the heart on any product to watch its price.', 'home.watchCount': '{n} watched products',
+  'home.watchlist': 'Watchlist', 'home.watchEmpty': 'Tap the heart on any product to watch its price.', 'home.watchCount': '{n} watched product(s)',
   'home.drops': 'Price drops', 'home.dropsNone': 'No price drops on watched products since you added them.',
   'home.dropFrom': '{from} → {to}', 'home.dropBasis': 'Lowest eligible new offer now vs. when you added it.',
   'home.recent': 'Recently viewed', 'home.recentEmpty': 'Products you open will appear here.',
@@ -37,7 +37,7 @@ const en = {
 
   'search.placeholder': 'Brand, model, SKU or MPN', 'search.clear': 'Clear search', 'search.go': 'Search', 'search.title': 'Search results',
 
-  'explore.all': 'All', 'explore.any': 'Any', 'explore.count': '{n} results', 'explore.filters': 'Filters', 'explore.clearAll': 'Clear all',
+  'explore.all': 'All', 'explore.any': 'Any', 'explore.count': '{n} result(s)', 'explore.filters': 'Filters', 'explore.clearAll': 'Clear all',
   'explore.trendingNote': 'Trending lists are hidden until we have measured popularity data.', 'explore.noResults': 'No matching products',
   'explore.noResultsMsg': 'Try a different spelling, a model number, or fewer filters.', 'explore.sort': 'Sort by', 'explore.relevance': 'Relevance',
   'explore.priceLow': 'Price ↑', 'explore.priceHigh': 'Price ↓', 'explore.name': 'Name', 'explore.country': 'Country', 'explore.retailer': 'Retailer',
@@ -104,8 +104,8 @@ const en = {
   'alerts.pushAllow': 'Allow', 'alerts.deleteTitle': 'Delete this alert?', 'alerts.deleteMsg': 'You will stop getting notifications for it.',
   'alerts.paused': 'Paused', 'alerts.active': 'Active', 'alerts.descTarget': 'At or below {p}', 'alerts.descPct': '{pct}% below {base}', 'alerts.descStock': 'When back in stock',
 
-  'saved.watchlist': 'Watchlist', 'saved.comparisons': 'Comparisons', 'saved.alerts': 'Alerts', 'saved.history': 'History',
-  'saved.localOnly': 'Saved on this device only. Account sync turns on once sign-in is configured.',
+  'saved.watchlist': 'Watchlist', 'saved.comparisons': 'Compared', 'saved.alerts': 'Alerts', 'saved.history': 'History',
+  'saved.localOnly': 'Saved on this device only. Account sync turns on once sign-in is configured.', 'saved.synced': 'Synced to your account. Signed in on another device? It shows up there too.',
   'saved.signInTitle': 'Sign in to see saved items', 'saved.signInMsg': 'Your watchlist, comparisons and alerts sync to your account.',
   'saved.selectAll': 'Select all', 'saved.selectNone': 'Select none', 'saved.select': 'Select', 'saved.pause': 'Pause', 'saved.resume': 'Resume', 'saved.delete': 'Delete ({n})',
   'saved.watchEmpty': 'Your watchlist is empty', 'saved.watchEmptyMsg': 'Tap the heart on a product to follow its price.',
