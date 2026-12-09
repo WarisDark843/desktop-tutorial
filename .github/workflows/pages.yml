@@ -1,5 +1,6 @@
 name: Deploy web preview to GitHub Pages
-# Builds the Expo web version (DEMO data) and publishes it with GitHub Pages.
+# Builds the Expo web version and publishes it with GitHub Pages.
+# Catalog/prices are still DEMO data; accounts use the real Supabase project.
 # One-time setup by the repo owner: Settings → Pages → Source: "GitHub Actions".
 on:
   push:
@@ -25,6 +26,11 @@ jobs:
         with: { node-version: '22', cache: npm, cache-dependency-path: apps/mobile/package-lock.json }
       - run: npm ci
       - run: npx expo export --platform web
+        env:
+          # Public by design (Supabase publishable key; Row Level Security protects the data).
+          # Never put the service_role / secret key here: this repo is public.
+          EXPO_PUBLIC_SUPABASE_URL: https://sjgaydqdmjlqfpgiemat.supabase.co
+          EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_KP7Kw8lQ9HyADtVrUjw-9g_pL-VE8Fp
       # Pages serves the site under /<repo>/, so make asset paths relative.
       - run: |
           sed -i 's#src="/_expo#src="./_expo#; s#href="/favicon.ico"#href="./favicon.ico"#' dist/index.html

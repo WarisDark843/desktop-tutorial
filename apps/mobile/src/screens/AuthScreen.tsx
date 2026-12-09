@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Button, Card, Field, Gap, Segmented, StateView, T, Screen } from '../components/ui';
 import { t } from '../i18n';
-import { passwordIssues, useAuth, validateEmail } from '../state/auth';
+import { googleAuthEnabled, passwordIssues, useAuth, validateEmail } from '../state/auth';
 import { colors, space } from '../theme/tokens';
 import { BackHeader } from './shared';
 
@@ -52,7 +52,7 @@ export default function AuthScreen({ navigation, route }: any) {
       {mode === 'signIn' || mode === 'register' ? (
         <>
           <Gap h={space.sm} />
-          <Button label={t('auth.google')} kind="secondary" disabled={!auth.configured} onPress={async () => { setError(null); const r = await auth.signInWithGoogle(); if (r.ok) done(); else setError(r.error); }} />
+          {googleAuthEnabled && <Button label={t('auth.google')} kind="secondary" disabled={!auth.configured} onPress={async () => { setError(null); const r = await auth.signInWithGoogle(); if (r.ok) done(); else setError(r.error); }} />}
         </>
       ) : null}
       {showResend ? <><Gap h={space.sm} /><Button label={t('auth.resend')} kind="ghost" onPress={async () => { const r = await auth.resendVerification(email); r.ok ? setInfo(r.message ?? null) : setError(r.error); }} /></> : null}
