@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import { useApp } from '../state/AppState';
 import { colors, space } from '../theme/tokens';
 import { BackHeader } from './shared';
+import { needsLiveWebCamera, WebCamera } from '../components/WebCamera';
 
 export function ScanImageScreen({ navigation }: any) {
   const { api } = useApp();
@@ -17,20 +18,11 @@ export function ScanImageScreen({ navigation }: any) {
   const [res, setRes] = useState<ImageScanResult | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
-  const pick = async (source: 'camera' | 'library') => {
-    setErr(null); setRes(null); setDenied(false);
+  const [webCam, setWebCam] = useState(false);
+
+  const process = async (a: { uri: string; mimeType?: string | null; fileSize?: number | null; width: number; height: number }) => {
+    setBusy(true);
     try {
-      // Permission requested only now, when the user chose this action (spec §6).
-      if (Platform.OS !== 'web') {
-        const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!perm.granted) { setDenied(true); return; }
-      }
-      const r = source === 'camera' && Platform.OS !== 'web'
-        ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8, exif: false })
-        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, exif: false });
-      if (r.canceled || !r.assets?.[0]) return;
-      const a = r.assets[0];
-      setBusy(true);
       const pre = await api.scanImage({ uri: a.uri, mimeType: a.mimeType, fileSize: a.fileSize, width: a.width, height: a.height });
       if (pre.status === 'invalid') { setRes(pre); return; }
       // Re-encode to drop EXIF (incl. GPS location) and cap size before anything leaves the device.
@@ -38,6 +30,25 @@ export function ScanImageScreen({ navigation }: any) {
       setUri(clean.uri);
       setRes(await api.scanImage({ uri: clean.uri, mimeType: 'image/jpeg', width: clean.width, height: clean.height }));
     } catch (e: any) { setErr(e?.message ?? t('state.error')); } finally { setBusy(false); }
+  };
+
+  const pick = async (source: 'camera' | 'library') => {
+    setErr(null); setRes(null); setDenied(false);
+    // Desktop browsers ignore the file-input camera hint, so open a live webcam view instead.
+    if (source === 'camera' && needsLiveWebCamera()) { setWebCam(true); return; }
+    try {
+      // Permission requested only now, when the user chose this action (spec §6).
+      if (Platform.OS !== 'web') {
+        const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+        if (!perm.granted) { setDenied(true); return; }
+      }
+      // On phone browsers launchCameraAsync sets capture="environment", which opens the rear camera.
+      const r = source === 'camera'
+        ? await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.8, exif: false, cameraType: ImagePicker.CameraType.back })
+        : await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, exif: false });
+      if (r.canceled || !r.assets?.[0]) return;
+      await process(r.assets[0]);
+    } catch (e: any) { setErr(e?.message ?? t('state.error')); }
   };
 
   return (
@@ -65,6 +76,7 @@ export function ScanImageScreen({ navigation }: any) {
         </Card>
       ) : null}
       <T v="small" style={{ marginTop: space.lg }}>{t('scan.retention')}</T>
+      <WebCamera visible={webCam} onClose={() => setWebCam(false)} onShot={shot => { setWebCam(false); process(shot); }} />
     </Screen>
   );
 }
