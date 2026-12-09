@@ -82,7 +82,7 @@ Network notes: the Frankfurter FX API and the Expo version API are blocked from 
 4. Location use for shipping estimates
 5. Refresh cadence and the meaning of "live"
 6. Support contact and data retention policy
-7. Package name (`com.pricex.app` is a placeholder), signing key and Play Store account
+7. Package name: `com.warisdark.pricex` (chosen 2026-12-09), signing key and Play Store account
 8. Deployment target for the API (no paid infrastructure has been used)
 
 ## Next actions
