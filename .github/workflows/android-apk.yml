@@ -1,0 +1,50 @@
+name: Android APK (test install)
+# Builds an installable APK for testing on a phone, without Play Store or an Expo account.
+# Signed with the default debug key: fine for sideloading, NOT for Play Store uploads (use EAS for that).
+on:
+  push:
+    branches: [main]
+    paths: ['apps/mobile/**', 'packages/shared/**', '.github/workflows/android-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults: { run: { working-directory: apps/mobile } }
+    env:
+      EXPO_PUBLIC_SUPABASE_URL: https://sjgaydqdmjlqfpgiemat.supabase.co
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: sb_publishable_KP7Kw8lQ9HyADtVrUjw-9g_pL-VE8Fp
+      EXPO_PUBLIC_AFFILIATE_AMAZON_IN: ${{ vars.AFFILIATE_AMAZON_IN }}
+      EXPO_PUBLIC_AFFILIATE_AMAZON_US: ${{ vars.AFFILIATE_AMAZON_US }}
+      EXPO_PUBLIC_AFFILIATE_AMAZON_UK: ${{ vars.AFFILIATE_AMAZON_UK }}
+      EXPO_PUBLIC_AFFILIATE_AMAZON_DE: ${{ vars.AFFILIATE_AMAZON_DE }}
+      EXPO_PUBLIC_AFFILIATE_AMAZON_JP: ${{ vars.AFFILIATE_AMAZON_JP }}
+      EXPO_PUBLIC_AFFILIATE_FLIPKART: ${{ vars.AFFILIATE_FLIPKART }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: apps/mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx expo prebuild --platform android --no-install
+      - name: Build release APK (arm64 phones)
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk pricex.apk && ls -la pricex.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: pricex-apk, path: apps/mobile/pricex.apk }
+      - name: Publish to the "apk-latest" release
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view apk-latest >/dev/null 2>&1 || gh release create apk-latest --title "PRICEX test APK" --notes "Test build for sideloading (debug-signed, DEMO catalog). Download pricex.apk on an Android phone and allow 'Install unknown apps'." --prerelease
+          gh release upload apk-latest pricex.apk --clobber
