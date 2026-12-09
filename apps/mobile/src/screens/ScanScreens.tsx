@@ -34,7 +34,7 @@ export function ScanImageScreen({ navigation }: any) {
 
   const pick = async (source: 'camera' | 'library') => {
     setErr(null); setRes(null); setDenied(false);
-    // Desktop browsers ignore the file-input camera hint, so open a live webcam view instead.
+    // Web: always a live camera view (never silently fall back to the gallery).
     if (source === 'camera' && needsLiveWebCamera()) { setWebCam(true); return; }
     try {
       // Permission requested only now, when the user chose this action (spec §6).
@@ -76,7 +76,7 @@ export function ScanImageScreen({ navigation }: any) {
         </Card>
       ) : null}
       <T v="small" style={{ marginTop: space.lg }}>{t('scan.retention')}</T>
-      <WebCamera visible={webCam} onClose={() => setWebCam(false)} onShot={shot => { setWebCam(false); process(shot); }} />
+      <WebCamera visible={webCam} onClose={() => setWebCam(false)} onGallery={() => { setWebCam(false); pick('library'); }} onShot={shot => { setWebCam(false); process(shot); }} />
     </Screen>
   );
 }

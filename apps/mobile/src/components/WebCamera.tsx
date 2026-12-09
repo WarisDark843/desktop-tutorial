@@ -9,14 +9,13 @@ import { Button, Gap, StateView, T } from './ui';
 
 export interface WebShot { uri: string; width: number; height: number; mimeType: string; fileSize: number }
 
-/** True when the browser has no touch camera UI, so the file-input capture hint won't open a camera. */
+/** On web we always use a live camera view: embedded viewers and in-app browsers often ignore the
+ *  file-input `capture` hint and silently show the gallery instead, which is misleading. */
 export function needsLiveWebCamera(): boolean {
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return false;
-  const coarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
-  return !coarse;
+  return Platform.OS === 'web' && typeof window !== 'undefined';
 }
 
-export function WebCamera({ visible, onClose, onShot }: { visible: boolean; onClose: () => void; onShot: (s: WebShot) => void }) {
+export function WebCamera({ visible, onClose, onShot, onGallery }: { visible: boolean; onClose: () => void; onShot: (s: WebShot) => void; onGallery: () => void }) {
   const videoRef = useRef<any>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const [state, setState] = useState<'starting' | 'live' | 'blocked' | 'none'>('starting');
@@ -65,7 +64,8 @@ export function WebCamera({ visible, onClose, onShot }: { visible: boolean; onCl
               </View>
             )}
           <Gap />
-          {state === 'live' ? <Button label={t('scan.capture')} icon="camera" onPress={capture} /> : null}
+          {state === 'live' ? <Button label={t('scan.capture')} icon="camera" onPress={capture} />
+            : state === 'blocked' || state === 'none' ? <Button label={t('scan.gallery')} kind="secondary" onPress={onGallery} /> : null}
           <Gap h={space.sm} />
           <Button label={t('common.cancel')} kind="ghost" onPress={onClose} />
         </View>
