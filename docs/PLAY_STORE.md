@@ -7,7 +7,7 @@ Status: the app is ready to build (`apps/mobile/eas.json`). The steps marked **O
 2. **Expo account** (free): https://expo.dev/signup. Used to build the Android App Bundle in the cloud (free tier includes a limited number of builds per month).
 
 ## 2. Decide the package name (Owner, permanent)
-`com.pricex.app` in `app.json` is a placeholder. Once an app is uploaded to Play, its package name can never change. Pick one you control, for example `com.warisdark.pricex`.
+Set to `com.warisdark.pricex` in `app.json`. Once an app is uploaded to Play, its package name can never change. Pick one you control, for example `com.warisdark.pricex`.
 
 ## 3. Build the App Bundle
 ```bash
