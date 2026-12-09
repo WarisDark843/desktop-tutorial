@@ -1,0 +1,42 @@
+name: Deploy web preview to GitHub Pages
+# Builds the Expo web version (DEMO data) and publishes it with GitHub Pages.
+# One-time setup by the repo owner: Settings → Pages → Source: "GitHub Actions".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: apps/mobile } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22', cache: npm, cache-dependency-path: apps/mobile/package-lock.json }
+      - run: npm ci
+      - run: npx expo export --platform web
+      # Pages serves the site under /<repo>/, so make asset paths relative.
+      - run: |
+          sed -i 's#src="/_expo#src="./_expo#; s#href="/favicon.ico"#href="./favicon.ico"#' dist/index.html
+          touch dist/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: apps/mobile/dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
