@@ -1,0 +1,59 @@
+{
+  "expo": {
+    "name": "PRICEX",
+    "slug": "pricex",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#080C09",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.pricex.app",
+      "permissions": [
+        "CAMERA",
+        "POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.RECORD_AUDIO"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "name": "PRICEX",
+      "backgroundColor": "#080C09",
+      "themeColor": "#080C09"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-web-browser",
+      "expo-localization",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "PRICEX uses your photos only when you choose an image to identify a product.",
+          "cameraPermission": "PRICEX uses the camera only when you take a photo to identify a product.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#70E33B"
+        }
+      ]
+    ],
+    "backgroundColor": "#080C09",
+    "scheme": "pricex"
+  }
+}
